@@ -1,0 +1,24 @@
+[
+  {
+    "order_id": "ORD-1001",
+    "email": "sam@example.com",
+    "status": "shipped",
+    "carrier": "Royal Mail",
+    "tracking": "RM123456789GB",
+    "eta": "2 December",
+    "items": ["Trail running shoes", "Merino socks"]
+  },
+  {
+    "order_id": "ORD-1002",
+    "email": "alex@example.com",
+    "status": "processing",
+    "eta": "dispatch within 24 hours",
+    "items": ["2-person tent"]
+  },
+  {
+    "order_id": "ORD-1003",
+    "email": "jo@example.com",
+    "status": "delivered",
+    "items": ["Rain jacket"]
+  }
+]

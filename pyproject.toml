@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compact-support-agent"
+version = "0.1.0"
+description = "A small, robust, tool-using customer-support agent (offline mode, Anthropic, OpenAI-compatible)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "yurtseveronder-design" }]
+keywords = ["agent", "customer-support", "chatbot", "llm", "tool-calling", "rag"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+# The only dependency is compact-rag (pure Python, zero deps), pinned to a commit.
+dependencies = [
+    "compact-rag @ git+https://github.com/yurtseveronder-design/compact-rag.git@35dc70f7a227d95b4108722b9e253bee8f88fac3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5"]
+
+[project.urls]
+Repository = "https://github.com/yurtseveronder-design/compact-support-agent"
+
+[project.scripts]
+support-agent = "support_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+support_agent = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/support_agent/__init__.py" = ["E402"]
