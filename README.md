@@ -58,6 +58,20 @@ curl -s localhost:8000/chat -d '{"message": "Do you ship to Canada?"}'
 curl -s localhost:8000/chat -d '{"message": "ORD-1002 alex@example.com", "session_id": "…"}'
 ```
 
+## Testing the bot (scenario evals)
+
+```bash
+support-agent eval                                   # offline brain, 8 bundled scenarios
+support-agent eval --llm anthropic --model <model> --min-pass-rate 0.85
+```
+
+Scenarios in `examples/scenarios.json` are scripted conversations with checks (tool called or
+not, reply contains text, escalated). Real models word answers differently each run, so
+check facts and tool use rather than exact phrasing and judge by pass rate. The offline brain
+scores 100% because the scenarios were written alongside it; the useful number is a real
+model's. The **Live model eval** GitHub Action (manual trigger) runs this with an
+`ANTHROPIC_API_KEY` repository secret. I haven't run it against a live model yet.
+
 ## Use your own shop
 
 1. Replace `examples/kb/*.md` with your help-centre articles. Point `--kb` at them.

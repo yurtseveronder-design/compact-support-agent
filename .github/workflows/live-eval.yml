@@ -1,0 +1,30 @@
+name: Live model eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Anthropic model id"
+        required: true
+      min_pass_rate:
+        description: "Fail below this pass rate (0-1)"
+        default: "0.85"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Run scenarios against the live model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          support-agent eval --llm anthropic --model "${{ inputs.model }}" \
+            --min-pass-rate "${{ inputs.min_pass_rate }}" --tickets /tmp/t.jsonl

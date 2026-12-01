@@ -1,6 +1,6 @@
 """compact-support-agent: a small, robust, tool-using customer-support agent."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .agent import Session, SessionStore, SupportAgent
 from .llm import LLM, AnthropicLLM, LLMError, OpenAICompatibleLLM

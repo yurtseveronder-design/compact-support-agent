@@ -1,14 +1,16 @@
-"""``support-agent chat`` (terminal) and ``support-agent serve`` (HTTP)."""
+"""``support-agent chat`` (terminal), ``serve`` (HTTP) and ``eval`` (scenario tests)."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from collections.abc import Sequence
 
 from . import __version__
 from .agent import Session, SupportAgent
+from .evals import format_report, load_scenarios, run_scenarios
 from .llm import AnthropicLLM, LLMError, OpenAICompatibleLLM
 from .offline import OfflineBrain
 from .store import StoreBackend
@@ -48,6 +50,51 @@ def _chat(agent: SupportAgent) -> int:
         print(f"bot> {reply.text}{tools}\n")
 
 
+def _eval(agent: SupportAgent, args: argparse.Namespace) -> int:
+    try:
+        scenarios = load_scenarios(args.scenarios)
+    except (OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    report = run_scenarios(agent, scenarios)
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "summary": report.summary(),
+                    "scenarios": [
+                        {
+                            "name": r.name,
+                            "passed": r.passed,
+                            "error": r.error,
+                            "turns": [
+                                {
+                                    "user": t.user,
+                                    "reply": t.reply,
+                                    "tools": t.tools,
+                                    "failures": t.failures,
+                                }
+                                for t in r.turns
+                            ],
+                        }
+                        for r in report.results
+                    ],
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        print(format_report(report))
+    if report.pass_rate < args.min_pass_rate:
+        print(
+            f"pass rate {report.pass_rate:.2f} is below --min-pass-rate {args.min_pass_rate}",
+            file=sys.stderr,
+        )
+        return 2
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="support-agent", description="Compact customer-support agent")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -62,6 +109,15 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--base-url", help="OpenAI-compatible base URL (e.g. Ollama)")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("chat", parents=[common], help="chat in the terminal")
+    e = sub.add_parser("eval", parents=[common], help="run scripted test conversations")
+    e.add_argument("--scenarios", default="examples/scenarios.json")
+    e.add_argument(
+        "--min-pass-rate",
+        type=float,
+        default=0.0,
+        help="exit with code 2 if the pass rate is below this (0-1)",
+    )
+    e.add_argument("--json", action="store_true")
     s = sub.add_parser("serve", parents=[common], help="run the HTTP API")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
@@ -77,6 +133,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     if args.command == "chat":
         return _chat(agent)
+    if args.command == "eval":
+        return _eval(agent, args)
     from .server import make_server
 
     server = make_server(agent, args.host, args.port)

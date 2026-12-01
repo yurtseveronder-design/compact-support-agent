@@ -36,3 +36,4 @@ jobs:
       - name: CLI smoke test
         run: |
           printf 'What are the delivery costs?\nquit\n' | support-agent chat --tickets /tmp/t.jsonl
+          support-agent eval --min-pass-rate 1 --tickets /tmp/t.jsonl

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compact-support-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "A small, robust, tool-using customer-support agent (offline mode, Anthropic, OpenAI-compatible)."
 readme = "README.md"
 requires-python = ">=3.10"
